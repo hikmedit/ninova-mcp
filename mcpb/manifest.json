@@ -2,9 +2,9 @@
   "manifest_version": "0.3",
   "name": "ninova-mcp",
   "display_name": "Ninova + OBS",
-  "version": "0.2.0",
-  "description": "İTÜ Ninova ve OBS'yi Claude'a bağlar: dersler, duyurular, ödevler, notlar, transkript, mezuniyet durumu, ders programı ve ders seçimi, hocametre puanları.",
-  "long_description": "Ninova MCP, İTÜ hesabına senin verdiğin kullanıcı adı ve şifreyle girer ve Claude'un iki sistemi okumasını sağlar. Ninova: derslerin, duyurular, ödevler, notlar, dosyalar, mesaj panosu, yoklama ve yaklaşan teslim tarihleri. OBS (obs.itu.edu.tr): harf notların, dönem dönem ortalaman, 'Mezuniyetime Ne Kaldı', kayıtlı derslerin, haftalık ve sınav programın, transkriptin. Ayrıca giriş gerektirmeyen açık OBS ders programından gelecek dönem açılan şubeleri (CRN, saat, kontenjan) okur, önşart ve eşdeğerlikleri senin planına göre değerlendirip hangi dersleri alabileceğini çıkarır, seçtiğin CRN'lerde çakışma var mı kontrol eder ve notkutusu.com'daki anonim 'hocametre' puanlarıyla şubeleri hocaya göre karşılaştırır. Kimlik bilgilerin cihazının güvenli anahtarlığında saklanır ve yalnızca ninova.itu.edu.tr ile obs.itu.edu.tr'ye (İTÜ'nün girisv3 tek oturum açma sistemi üzerinden) gönderilir; hocametre verisi giriş yapılmadan, herkese açık uçlardan okunur. Hiçbir şey kayıt etmez, değiştirmez; tarayıcı çerezlerini okumaz.",
+  "version": "0.3.0",
+  "description": "İTÜ Ninova ve OBS'yi Claude'a bağlar: dersler, duyurular, ödevler, notlar, transkript, mezuniyet durumu, ders programı ve ders seçimi, hocametre puanları ve İTÜMail.",
+  "long_description": "Ninova MCP, İTÜ hesabına senin verdiğin kullanıcı adı ve şifreyle girer ve Claude'un iki sistemi okumasını sağlar. Ninova: derslerin, duyurular, ödevler, notlar, dosyalar, mesaj panosu, yoklama ve yaklaşan teslim tarihleri. OBS (obs.itu.edu.tr): harf notların, dönem dönem ortalaman, 'Mezuniyetime Ne Kaldı', kayıtlı derslerin, haftalık ve sınav programın, transkriptin. Ayrıca giriş gerektirmeyen açık OBS ders programından gelecek dönem açılan şubeleri (CRN, saat, kontenjan) okur, önşart ve eşdeğerlikleri senin planına göre değerlendirip hangi dersleri alabileceğini çıkarır, seçtiğin CRN'lerde çakışma var mı kontrol eder ve notkutusu.com'daki anonim 'hocametre' puanlarıyla şubeleri hocaya göre karşılaştırır. İTÜMail gelen kutunu da (imap.itu.edu.tr) aynı bilgilerle salt-okunur okur: mail arar, okur, ekleri indirir; okuduğu maili okundu işaretlemez, mail gönderemez ve silemez. Kimlik bilgilerin cihazının güvenli anahtarlığında saklanır ve yalnızca İTÜ'nün kendi sunucularına gönderilir: ninova.itu.edu.tr ve obs.itu.edu.tr'ye girisv3 tek oturum açma sistemi üzerinden, İTÜMail'e imap.itu.edu.tr üzerinden; hocametre verisi giriş yapılmadan, herkese açık uçlardan okunur. Hiçbir şey kayıt etmez, değiştirmez; tarayıcı çerezlerini okumaz.",
   "author": {
     "name": "Hikmet Gultekin",
     "url": "https://github.com/hikmedit"
@@ -21,6 +21,8 @@
     "university",
     "course-registration",
     "hocametre",
+    "itumail",
+    "email",
     "claude",
     "mcp"
   ],
@@ -296,6 +298,26 @@
     {
       "name": "hocametre_rate_course_sections",
       "description": "For each given course code, list every section published in the public OBS schedule for the upcoming term (CRN, times, room, quota, remaining seats) together with its instructor's hocametre ratings, so sections of the same course can be compared by instructor. No login required."
+    },
+    {
+      "name": "itumail_auth_status",
+      "description": "Log in to İTÜMail with the İTÜ credentials and report inbox size and unread count."
+    },
+    {
+      "name": "itumail_list_folders",
+      "description": "List İTÜMail folders with message and unread counts."
+    },
+    {
+      "name": "itumail_list_messages",
+      "description": "List or search İTÜMail e-mails (sender, subject, text, date, unread), newest first."
+    },
+    {
+      "name": "itumail_read_message",
+      "description": "Read one İTÜMail message: headers, text body, and attachments. Does not mark it as read."
+    },
+    {
+      "name": "itumail_download_attachment",
+      "description": "Save an İTÜMail attachment to a local folder."
     }
   ],
   "user_config": {

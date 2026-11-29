@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ninova-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "Credential-based MCP server for ITU Ninova and OBS: courses, announcements, files, assignments, grades, transcript, graduation progress, course-registration planning with prerequisites and schedule-conflict checks, and hocametre instructor ratings — from Claude, Cursor, Codex, and other MCP clients."
 readme = "README.md"
 requires-python = ">=3.11"

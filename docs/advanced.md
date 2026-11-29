@@ -201,6 +201,20 @@ used and nothing about the user is sent there. Voting and commenting are not imp
 
 These are unofficial, self-selected student opinions; treat them as one input, not a fact.
 
+### İTÜMail tools (IMAP, same credentials)
+
+İTÜMail is read over IMAP at `imap.itu.edu.tr:993` (TLS) with the same İTÜ username and
+password (`ITU_*` if set, otherwise `NINOVA_*`). Override the server with
+`ITUMAIL_IMAP_HOST` / `ITUMAIL_IMAP_PORT`. Folders are opened read-only (`EXAMINE`) and
+bodies are fetched with `BODY.PEEK`, so reading never marks a mail as read; nothing can be
+sent, deleted, moved, or flagged.
+
+- `itumail_auth_status` — log in and report inbox size and unread count.
+- `itumail_list_folders` — folders with message and unread counts.
+- `itumail_list_messages` — newest-first listing/search; filters for sender, recipient, subject, full text, date range, unread, flagged; paged with `limit`/`offset`.
+- `itumail_read_message` — one message by uid: headers, plain-text body (HTML converted), attachment list.
+- `itumail_download_attachment` — save one attachment locally (local stdio server only).
+
 ## Notes
 
 - Sessions are created by the normal login flow and held in process memory; the server

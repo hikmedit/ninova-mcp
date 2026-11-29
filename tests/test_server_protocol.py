@@ -67,6 +67,8 @@ class ServerProtocolTests(unittest.TestCase):
             "obs_public_check_conflicts",
             "obs_api_get",
             "hocametre_rate_course_sections",
+            "itumail_list_messages",
+            "itumail_read_message",
         ):
             self.assertIn(expected, tool_names)
 

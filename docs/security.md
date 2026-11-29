@@ -1,8 +1,10 @@
 # Security Notes
 
-This project logs in to ITU Ninova and ITU OBS with the username and password supplied by the user. Both sit behind İTÜ's own `girisv3.itu.edu.tr` single sign-on, and that is the only place the password is ever sent.
+This project logs in to ITU Ninova and ITU OBS with the username and password supplied by the user. Both sit behind İTÜ's own `girisv3.itu.edu.tr` single sign-on. The same credentials are also used to log in to İTÜMail over IMAP with TLS at `imap.itu.edu.tr:993`. Those two İTÜ endpoints are the only places the password is ever sent.
 
 All OBS access is read-only. The course-registration, draft, contact-edit, and graduation-ceremony endpoints of OBS are deliberately not exposed, so the server cannot register or drop a course or change anything in the student record.
+
+All İTÜMail access is read-only as well: folders are opened with IMAP `EXAMINE` and messages are fetched with `BODY.PEEK`, so reading a mail does not mark it as read. The server has no code path that sends, deletes, moves, or flags mail. Attachments are only written to disk when `itumail_download_attachment` is called, and that tool is not exposed on the remote HTTP server.
 
 The instructor ratings ("hocametre") are read from notkutusu.com's public API, which requires no login. No notkutusu account is used, and no credential or personal data is sent to notkutusu. Note that notkutusu has its own, separate account system: never reuse your İTÜ password there.
 

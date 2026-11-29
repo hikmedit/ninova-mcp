@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 
 from .client import NinovaAuthError, NinovaClient, NinovaError
 from .env import load_ninova_env
+from .itumail import ItuMailClient
 from .notkutusu import NotkutusuClient, split_instructor_field
 from .obs import ObsService
 from .obs_public import ObsPublicClient
@@ -43,7 +44,7 @@ from .parsing import (
 from .tracking import diff_course_snapshots, load_tracking_state, merge_updates, save_tracking_state, utc_now_iso
 
 SERVER_NAME = "ninova-mcp"
-SERVER_VERSION = "0.2.0"
+SERVER_VERSION = "0.3.0"
 
 SERVER_INSTRUCTIONS = (
     "This connector reads the user's own İTÜ Ninova account: courses, "
@@ -53,7 +54,14 @@ SERVER_INSTRUCTIONS = (
     "grades, GPA history, graduation progress (Mezuniyetime Ne Kaldı), the "
     "registered courses and weekly/exam schedules — plus the public OBS course "
     "schedule of the upcoming term (no login), and anonymous instructor "
-    "ratings from notkutusu.com's 'hocametre' (public, no login).\n\n"
+    "ratings from notkutusu.com's 'hocametre' (public, no login). It also "
+    "reads the user's İTÜMail inbox (itu.edu.tr e-mail, same credentials) "
+    "read-only: itumail_list_messages to list/search mail (newest first; "
+    "filter by sender, subject, text, date, unread), itumail_read_message for "
+    "a full message, itumail_list_folders for folders. Use these for "
+    "questions about e-mail (mail, e-posta, gelen kutusu, hocadan gelen "
+    "mail). Reading never marks a message as read, and it cannot send, "
+    "delete or move mail.\n\n"
     "For course-registration planning (ders seçimi / ders programı) use "
     "obs_get_registration_options (which required courses are offered, with "
     "CRNs, times, and whether prerequisites are met), obs_get_elective_options "
@@ -87,6 +95,7 @@ class NinovaMcpApp:
         self._obs: ObsService | None = None
         self._obs_public: ObsPublicClient | None = None
         self._notkutusu: NotkutusuClient | None = None
+        self._itumail: ItuMailClient | None = None
         state_root = os.getenv("NINOVA_STATE_DIR") or str(Path.home() / ".ninova_state")
         self.state_dir = Path(state_root)
         self.snapshot_dir = self.state_dir / "snapshots"
@@ -116,6 +125,12 @@ class NinovaMcpApp:
         if self._notkutusu is None:
             self._notkutusu = NotkutusuClient()
         return self._notkutusu
+
+    @property
+    def itumail(self) -> ItuMailClient:
+        if self._itumail is None:
+            self._itumail = ItuMailClient()
+        return self._itumail
 
     def auth_status(self) -> dict[str, Any]:
         credentials_present = bool(os.getenv("NINOVA_USERNAME") and os.getenv("NINOVA_PASSWORD"))
@@ -1294,6 +1309,57 @@ class NinovaMcpApp:
             "note": ratings["note"],
         }
 
+    # -------------------------------------------------------------- itumail
+
+    def itumail_auth_status(self) -> dict[str, Any]:
+        return self.itumail.auth_status()
+
+    def itumail_list_folders(self) -> dict[str, Any]:
+        return self.itumail.list_folders()
+
+    def itumail_list_messages(
+        self,
+        folder: str = "INBOX",
+        limit: int = 20,
+        offset: int = 0,
+        unread_only: bool = False,
+        since: str | None = None,
+        before: str | None = None,
+        from_contains: str | None = None,
+        to_contains: str | None = None,
+        subject_contains: str | None = None,
+        text_contains: str | None = None,
+        flagged_only: bool = False,
+    ) -> dict[str, Any]:
+        return self.itumail.list_messages(
+            folder=folder,
+            limit=limit,
+            offset=offset,
+            unread_only=unread_only,
+            since=since,
+            before=before,
+            from_contains=from_contains,
+            to_contains=to_contains,
+            subject_contains=subject_contains,
+            text_contains=text_contains,
+            flagged_only=flagged_only,
+        )
+
+    def itumail_read_message(
+        self, uid: int, folder: str = "INBOX", max_chars: int = 20000
+    ) -> dict[str, Any]:
+        return self.itumail.read_message(uid, folder=folder, max_chars=max_chars)
+
+    def itumail_download_attachment(
+        self,
+        uid: int,
+        index: int,
+        folder: str = "INBOX",
+        output_dir: str | None = None,
+    ) -> dict[str, Any]:
+        target = output_dir or str(self.state_dir / "mail-attachments")
+        return self.itumail.download_attachment(uid, index, folder=folder, output_dir=target)
+
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -2246,6 +2312,67 @@ TOOLS: list[dict[str, Any]] = [
                                                       'default': 3}},
                      'required': ['codes'],
                      'additionalProperties': False}},
+    {'name': 'itumail_auth_status',
+     'title': 'Check İTÜMail Login',
+     'description': 'Log in to İTÜMail (imap.itu.edu.tr) with the İTÜ credentials and report the '
+                    'inbox size and unread count.',
+     'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False}},
+    {'name': 'itumail_list_folders',
+     'title': 'List İTÜMail Folders',
+     'description': "List the user's İTÜMail folders (Inbox, Sent, Junk, ...) with message and "
+                    'unread counts.',
+     'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False}},
+    {'name': 'itumail_list_messages',
+     'title': 'List or Search İTÜMail Messages',
+     'description': "List or search e-mails in the user's İTÜMail (itu.edu.tr) mailbox, newest "
+                    'first. Returns uid, date, sender, recipients, subject, read/flag state and '
+                    'whether there are attachments — not the body; use itumail_read_message for '
+                    'that. All filters are optional and combine with AND; text filters are '
+                    'case-insensitive substring matches and accept Turkish characters. Read-only: '
+                    'never marks mail as read.',
+     'inputSchema': {'type': 'object',
+                     'properties': {'folder': {'type': 'string', 'default': 'INBOX',
+                                               'description': 'Folder name from itumail_list_folders.'},
+                                    'limit': {'type': 'integer', 'minimum': 1, 'maximum': 200, 'default': 20},
+                                    'offset': {'type': 'integer', 'minimum': 0, 'default': 0,
+                                               'description': 'Skip this many newest matches (paging).'},
+                                    'unread_only': {'type': 'boolean', 'default': False},
+                                    'flagged_only': {'type': 'boolean', 'default': False},
+                                    'since': {'type': 'string',
+                                              'description': 'Only mail on or after this date (YYYY-MM-DD).'},
+                                    'before': {'type': 'string',
+                                               'description': 'Only mail before this date (YYYY-MM-DD).'},
+                                    'from_contains': {'type': 'string',
+                                                      'description': 'Sender name or address contains this.'},
+                                    'to_contains': {'type': 'string',
+                                                    'description': 'Recipient contains this.'},
+                                    'subject_contains': {'type': 'string'},
+                                    'text_contains': {'type': 'string',
+                                                      'description': 'Headers or body contain this (slower).'}},
+                     'additionalProperties': False}},
+    {'name': 'itumail_read_message',
+     'title': 'Read İTÜMail Message',
+     'description': 'Return one İTÜMail message by uid: headers, the plain-text body (HTML mail '
+                    'is converted to text) and the list of attachments. Does not mark it as read.',
+     'inputSchema': {'type': 'object',
+                     'properties': {'uid': {'type': 'integer', 'description': 'uid from itumail_list_messages.'},
+                                    'folder': {'type': 'string', 'default': 'INBOX'},
+                                    'max_chars': {'type': 'integer', 'minimum': 500, 'maximum': 200000,
+                                                  'default': 20000}},
+                     'required': ['uid'],
+                     'additionalProperties': False}},
+    {'name': 'itumail_download_attachment',
+     'title': 'Download İTÜMail Attachment',
+     'description': 'Save one attachment of an İTÜMail message to a local folder and return its '
+                    'path. index comes from the attachments list of itumail_read_message.',
+     'inputSchema': {'type': 'object',
+                     'properties': {'uid': {'type': 'integer'},
+                                    'index': {'type': 'integer', 'minimum': 0},
+                                    'folder': {'type': 'string', 'default': 'INBOX'},
+                                    'output_dir': {'type': 'string',
+                                                   'description': 'Defaults to the state dir mail-attachments folder.'}},
+                     'required': ['uid', 'index'],
+                     'additionalProperties': False}},
 ]
 
 
@@ -2258,6 +2385,7 @@ REMOTE_EXCLUDED_TOOLS = {
     "diff_snapshot",
     "obs_get_transcript",
     "obs_api_get",
+    "itumail_download_attachment",
 }
 REMOTE_TOOL_NAMES: list[str] = [
     name for name in LOCAL_TOOL_NAMES if name not in REMOTE_EXCLUDED_TOOLS

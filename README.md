@@ -1,8 +1,8 @@
 # Ninova MCP
 
-Connect your **İTÜ Ninova and OBS** accounts to AI assistants like Claude. Ask about your courses, announcements, assignments, grades, files, attendance, and upcoming deadlines — and about your transcript, GPA, what is left until graduation, and which courses you can register for next term — in plain language. The assistant reads Ninova and OBS for you.
+Connect your **İTÜ Ninova, OBS and İTÜMail** accounts to AI assistants like Claude. Ask about your courses, announcements, assignments, grades, files, attendance, and upcoming deadlines — and about your transcript, GPA, what is left until graduation, and which courses you can register for next term — and about your İTÜ e-mail — in plain language. The assistant reads Ninova, OBS and your İTÜMail inbox for you.
 
-It logs in with your own İTÜ username and password, opens its own temporary sessions, and never touches your browser or sends your password anywhere except İTÜ's own login (`ninova.itu.edu.tr` and `obs.itu.edu.tr` through `girisv3.itu.edu.tr`).
+It logs in with your own İTÜ username and password, opens its own temporary sessions, and never touches your browser or sends your password anywhere except İTÜ's own servers (`ninova.itu.edu.tr` and `obs.itu.edu.tr` through `girisv3.itu.edu.tr`, and İTÜMail at `imap.itu.edu.tr`).
 
 ## What you can ask
 
@@ -15,6 +15,7 @@ It logs in with your own İTÜ username and password, opens its own temporary se
 - *"Şu CRN'lerle çakışmasız bir program çıkar."*
 - *"Veritabanı dersinin şubelerini hocametre puanlarına göre karşılaştır."*
 - *"Bu dönem hepsinden BB alırsam ortalamam ne olur?"*
+- *"Hocalardan gelen okunmamış mailleri özetle."*
 
 ## Install — pick one
 
@@ -62,7 +63,7 @@ To confirm it works, ask the assistant to run the `auth_status` tool.
 
 ## Is it safe?
 
-Yes — it runs entirely on your machine. Your İTÜ password stays local (in your OS keychain when installed as the extension) and is only ever sent to İTÜ's own single sign-on for `ninova.itu.edu.tr` and `obs.itu.edu.tr`. Nothing is uploaded to any third-party server, and it never reads your browser cookies. Everything is read-only: it cannot register you for a course, drop one, or change anything in OBS. The instructor ratings come from notkutusu.com's public "hocametre" pages, which need no login, so nothing about you is sent there either. Details: [docs/security.md](docs/security.md).
+Yes — it runs entirely on your machine. Your İTÜ password stays local (in your OS keychain when installed as the extension) and is only ever sent to İTÜ's own single sign-on for `ninova.itu.edu.tr` and `obs.itu.edu.tr`, and to İTÜMail at `imap.itu.edu.tr`. Nothing is uploaded to any third-party server, and it never reads your browser cookies. Everything is read-only: it cannot register you for a course, drop one, or change anything in OBS, and it cannot send, delete or move e-mail (reading a mail does not even mark it as read). The instructor ratings come from notkutusu.com's public "hocametre" pages, which need no login, so nothing about you is sent there either. Details: [docs/security.md](docs/security.md).
 
 ## What it can do
 
